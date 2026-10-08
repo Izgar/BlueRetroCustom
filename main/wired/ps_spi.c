@@ -87,16 +87,16 @@ enum {
 #define GPIO_INTR_MASK (1 << GPIO_INTR_NUM)
 
 /* Name relative to console */
-#define P1_DTR_PIN 34
-#define P1_SCK_PIN 33
-#define P1_TXD_PIN 32
+#define P1_DTR_PIN 5
+#define P1_SCK_PIN 18
+#define P1_TXD_PIN 23
 #define P1_RXD_PIN 19
-#define P1_DSR_PIN 21
+#define P1_DSR_PIN 22
 
-#define P2_DTR_PIN 5
+#define P2_DTR_PIN 34
 #define P2_SCK_PIN 26
 #define P2_TXD_PIN 27
-#define P2_RXD_PIN 22
+#define P2_RXD_PIN 32
 #define P2_DSR_PIN 25
 
 #define P1_ANALOG_LED_PIN 12
@@ -218,12 +218,12 @@ static inline void load_mouse_axes(uint8_t port, uint8_t *axes) {
 
 static uint32_t get_dtr_state(uint32_t port) {
     if (port == 0) {
-        if (GPIO.in1.val & BIT(P1_DTR_PIN - 32)) {
+        if (GPIO.in & BIT(P1_DTR_PIN)) {
             return 1;
         }
     }
     else {
-        if (GPIO.in & BIT(P2_DTR_PIN)) {
+        if (GPIO.in1.val & BIT(P2_DTR_PIN - 32)) {
             return 1;
         }
     }
@@ -528,9 +528,11 @@ static void ps_cmd_rsp_hdlr(struct ps_ctrl_port *port, uint8_t id, uint8_t cmd, 
                     break;
                 }
                 case DEV_PSX_MOUSE:
+                {
                     memcpy(rsp, wired_adapter.data[id + port->mt_first_port].output, 2);
                     load_mouse_axes(id + port->mt_first_port, &rsp[2]);
                     break;
+                }
                 default:
                     *(uint16_t *)&rsp[0] = wired_adapter.data[id + port->mt_first_port].output16[0]
                         | wired_adapter.data[id + port->mt_first_port].output_mask16[0];
@@ -696,10 +698,10 @@ static void packet_end(void *arg) {
     const uint32_t high_io = GPIO.acpu_int1.intr;
     uint32_t port_int[2] = {0};
 
-    if (high_io & BIT(P1_DTR_PIN - 32)) {
+    if (low_io & BIT(P1_DTR_PIN)) {
         port_int[0] = 1;
     }
-    if (low_io & BIT(P2_DTR_PIN)) {
+    if (high_io & BIT(P2_DTR_PIN - 32)) {
         port_int[1] = 1;
     }
 
