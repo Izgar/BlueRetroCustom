@@ -1,6 +1,6 @@
 /*
- * Copyright (c) 2019-2025, Jacques Gagnon
- * SPDX-License-Identifier: Apache-2.0
+- Copyright (c) 2019-2025, Jacques Gagnon
+- SPDX-License-Identifier: Apache-2.0
  */
 
 #include <string.h>
@@ -258,12 +258,12 @@ static void set_output_state(uint32_t port, uint32_t enable) {
 static void toggle_dsr(uint32_t port) {
     if (port == 0) {
         GPIO.out_w1tc = BIT(P1_DSR_PIN);
-        delay_us(2);
+        delay_us(3);
         GPIO.out_w1ts = BIT(P1_DSR_PIN);
     }
     else {
         GPIO.out_w1tc = BIT(P2_DSR_PIN);
-        delay_us(2);
+        delay_us(3);
         GPIO.out_w1ts = BIT(P2_DSR_PIN);
     }
 }
@@ -790,7 +790,7 @@ static void spi_isr(void* arg) {
         delay_us(0);
     }
     else {
-        delay_us(14);
+        delay_us(10);
     }
     port->rx_buf[port->active_rx_buf][port->idx] = port->spi_hw->data_buf[0];
     if (!get_dtr_state(port->id)) {
@@ -1012,6 +1012,10 @@ inner_break:
     gpio_set_level_iram(P2_RXD_PIN, 1);
     gpio_set_direction_iram(P2_RXD_PIN, GPIO_MODE_INPUT);
     PIN_FUNC_SELECT(GPIO_PIN_MUX_REG_IRAM[P2_RXD_PIN], PIN_FUNC_GPIO);
+
+    /* Drive strength */
+    gpio_set_drive_capability(P1_DSR_PIN, GPIO_DRIVE_CAP_3);
+    gpio_set_drive_capability(P1_RXD_PIN, GPIO_DRIVE_CAP_3);
 
     /* TXD */
     gpio_set_pull_mode_iram(P1_TXD_PIN, GPIO_PULLUP_ONLY);
